@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#191430">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Dreams">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>My Dreams</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191430'/%3E%3Cpath d='M42 12a22 22 0 1 0 10 41 24 24 0 0 1-10-41z' fill='%23f2cd7e'/%3E%3Ccircle cx='20' cy='18' r='2' fill='%23a58ee0'/%3E%3Ccircle cx='14' cy='34' r='1.5' fill='%238fb6e8'/%3E%3Ccircle cx='26' cy='46' r='1.8' fill='%23f2cd7e' opacity='.7'/%3E%3C/svg%3E">
+<style>
+:root{
+  --night:#191430;
+  --night-soft:#231c43;
+  --night-raised:#2d2557;
+  --night-line:#3b3170;
+  --ink:#ece7fa;
+  --ink-dim:#a89fce;
+  --moon:#f2cd7e;
+  --moon-deep:#d9ad55;
+  --haze:#8f7fd8;
+  --danger:#d96a6a;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--night);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px;
+  line-height:1.55;
+  min-height:100vh;
+}
+::selection{background:var(--haze);color:#fff}
+
+/* ---------- Header with starfield ---------- */
+header{
+  position:relative;
+  overflow:hidden;
+  padding:44px 24px 34px;
+  text-align:center;
+  background:linear-gradient(180deg,#120e26 0%,#1d1740 70%,var(--night) 100%);
+  border-bottom:1px solid var(--night-line);
+}
+.stars{position:absolute;inset:0;pointer-events:none}
+.star{
+  position:absolute;border-radius:50%;
+  background:#fff;opacity:.6;
+  animation:twinkle var(--d,3s) ease-in-out infinite alternate;
+}
+@keyframes twinkle{from{opacity:.15;transform:scale(.7)}to{opacity:.85;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.star{animation:none;opacity:.5}}
+.brand{position:relative;display:inline-flex;align-items:center;gap:16px}
+.brand svg{width:52px;height:52px;flex:none;filter:drop-shadow(0 0 14px rgba(242,205,126,.35))}
+h1{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:400;font-size:2.3rem;letter-spacing:.5px;
+}
+h1 em{font-style:italic;color:var(--moon)}
+.tagline{position:relative;color:var(--ink-dim);margin-top:6px;font-size:.95rem}
+.dream-count{
+  position:relative;margin-top:10px;font-size:.72rem;
+  color:var(--ink-dim);opacity:.65;letter-spacing:1.5px;text-transform:uppercase;
+}
+
+/* ---------- Stats dashboard ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat-tile{
+  background:var(--night-soft);border:1px solid var(--night-line);
+  border-radius:var(--radius);padding:14px 16px;text-align:center;
+}
+.stat-tile .num{
+  font-family:Georgia,serif;font-size:1.9rem;color:var(--moon);line-height:1.15;
+}
+.stat-tile .lbl{font-size:.78rem;color:var(--ink-dim);margin-top:3px}
+.stat-panel{
+  background:var(--night-soft);border:1px solid var(--night-line);
+  border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;
+}
+.stat-panel h3{
+  font-family:Georgia,serif;font-weight:600;font-size:1.05rem;
+  color:var(--moon);margin-bottom:14px;
+}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:130px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.bar-col .bar{
+  width:100%;max-width:38px;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,var(--haze),#5a4aa8);
+  transition:height .4s ease;
+}
+.bar-col .val{font-size:.72rem;color:var(--ink)}
+.bar-col .lbl{font-size:.68rem;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hbar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.hbar-row .name{flex:0 0 120px;font-size:.85rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.hbar-row .track{flex:1;background:var(--night);border-radius:99px;height:14px;overflow:hidden}
+.hbar-row .fill{height:100%;border-radius:99px;background:var(--c,var(--haze));min-width:2px;transition:width .4s ease}
+.hbar-row .n{flex:0 0 34px;font-size:.8rem;color:var(--ink-dim)}
+.clarity-line{width:100%;height:auto;display:block}
+@media (max-width:560px){
+  .hbar-row .name{flex-basis:88px}
+  .bar-chart{gap:3px}
+}
+
+/* ---------- Layout ---------- */
+main{max-width:900px;margin:0 auto;padding:26px 20px 80px}
+
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  margin-bottom:22px;
+}
+.toolbar .spacer{flex:1}
+button{
+  font:inherit;color:var(--ink);cursor:pointer;
+  background:var(--night-raised);
+  border:1px solid var(--night-line);
+  border-radius:10px;padding:9px 16px;
+  transition:background .15s,border-color .15s;
+}
+button:hover{background:#372d68}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--moon);outline-offset:2px;
+}
+button.primary{
+  background:var(--moon);border-color:var(--moon);
+  color:#241c0a;font-weight:600;
+}
+button.primary:hover{background:var(--moon-deep)}
+button.ghost{background:transparent}
+button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
+button.danger{color:var(--danger);border-color:#5a3151}
+
+.view-toggle{display:inline-flex;border:1px solid var(--night-line);border-radius:10px;overflow:hidden}
+.view-toggle button{border:none;border-radius:0;background:transparent;padding:9px 14px}
+.view-toggle button.active{background:var(--night-raised);color:var(--moon)}
+
+/* ---------- Filters ---------- */
+.filters{
+  display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;
+  background:var(--night-soft);border:1px solid var(--night-line);
+  border-radius:var(--radius);padding:14px;
+}
+.filters input[type=search],.filters select{
+  font:inherit;color:var(--ink);
+  background:var(--night);border:1px solid var(--night-line);
+  border-radius:10px;padding:9px 12px;
+}
+.filters input[type=search]{flex:2;min-width:180px}
+.filters select{flex:1;min-width:130px}
+.filters input::placeholder{color:var(--ink-dim)}
+
+/* ---------- Timeline ---------- */
+.month-label{
+  font-family:Georgia,serif;font-style:italic;
+  color:var(--moon);font-size:1.15rem;
+  margin:30px 0 14px;display:flex;align-items:center;gap:12px;
+}
+.month-label::after{content:"";flex:1;height:1px;background:var(--night-line)}
+.timeline{position:relative;padding-left:26px}
+.timeline::before{
+  content:"";position:absolute;left:7px;top:6px;bottom:6px;
+  width:2px;background:linear-gradient(var(--night-line),transparent);
+}
+.timeline .card{position:relative;margin-bottom:16px}
+.timeline .card::before{
+  content:"";position:absolute;left:-25px;top:20px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--dot,var(--haze));
+  box-shadow:0 0 10px var(--dot,var(--haze));
+}
+.listview .card{margin-bottom:12px}
+
+/* ---------- Dream card ---------- */
+.card{
+  background:var(--night-soft);
+  border:1px solid var(--night-line);
+  border-radius:var(--radius);
+  padding:16px 18px;
+}
+.card-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.card-title{font-family:Georgia,serif;font-size:1.15rem;font-weight:600}
+.card-date{color:var(--ink-dim);font-size:.85rem}
+.chip{
+  display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:99px;
+  background:color-mix(in srgb,var(--c,#8f7fd8) 22%,transparent);
+  color:var(--c,#8f7fd8);border:1px solid color-mix(in srgb,var(--c,#8f7fd8) 45%,transparent);
+}
+.moons{font-size:.95rem;letter-spacing:2px;white-space:nowrap}
+.card-desc{margin-top:8px;color:var(--ink);white-space:pre-wrap}
+.card-desc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-people{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.person-tag{
+  font-size:.78rem;padding:2px 10px;border-radius:99px;
+  background:var(--night-raised);color:var(--ink-dim);
+  border:1px solid var(--night-line);
+}
+.card-actions{margin-top:10px;display:flex;gap:8px}
+.empty{
+  text-align:center;color:var(--ink-dim);
+  padding:60px 20px;border:1px dashed var(--night-line);border-radius:var(--radius);
+}
+.empty .big{font-size:2.6rem;display:block;margin-bottom:10px}
+.count-note{color:var(--ink-dim);font-size:.85rem;margin-bottom:8px}
+
+/* ---------- Modals ---------- */
+dialog{
+  background:var(--night-soft);color:var(--ink);
+  border:1px solid var(--night-line);border-radius:var(--radius);
+  width:min(560px,92vw);padding:0;
+}
+dialog::backdrop{background:rgba(9,6,22,.75);backdrop-filter:blur(3px)}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--night-line);
+}
+.modal-head h2{font-family:Georgia,serif;font-weight:600;font-size:1.2rem}
+.modal-body{padding:18px 20px;max-height:70vh;overflow:auto}
+.modal-foot{
+  display:flex;gap:10px;justify-content:flex-end;
+  padding:14px 20px;border-top:1px solid var(--night-line);
+}
+label.f{display:block;margin-bottom:14px;font-size:.88rem;color:var(--ink-dim)}
+label.f span{display:block;margin-bottom:5px}
+input[type=text],input[type=date],textarea,select.f-input{
+  width:100%;font:inherit;color:var(--ink);
+  background:var(--night);border:1px solid var(--night-line);
+  border-radius:10px;padding:9px 12px;
+}
+textarea{min-height:130px;resize:vertical}
+.inline-row{display:flex;gap:8px;align-items:center}
+.inline-row select{flex:1}
+
+/* clarity rating: moon phases */
+.clarity-pick{display:flex;gap:6px}
+.clarity-pick button{
+  font-size:1.5rem;background:transparent;border:none;padding:4px;
+  filter:grayscale(1) brightness(.6);transition:filter .12s,transform .12s;
+}
+.clarity-pick button.on{filter:none;transform:scale(1.08)}
+.clarity-hint{font-size:.8rem;color:var(--ink-dim);margin-top:4px}
+
+/* people picker */
+.pick-list{display:flex;flex-wrap:wrap;gap:6px}
+.pick-list button{
+  font-size:.83rem;padding:4px 12px;border-radius:99px;
+  background:var(--night);border:1px solid var(--night-line);color:var(--ink-dim);
+}
+.pick-list button.on{background:var(--night-raised);color:var(--moon);border-color:var(--moon)}
+
+/* manage lists */
+.manage-row{
+  display:flex;gap:8px;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--night-line);
+}
+.manage-row input[type=text]{flex:1}
+.manage-row input[type=color]{
+  width:34px;height:30px;border:none;background:transparent;cursor:pointer;padding:0;
+}
+.add-row{display:flex;gap:8px;margin-top:14px}
+.add-row input{flex:1}
+
+.radio-row{display:flex;gap:16px;margin:10px 0;flex-wrap:wrap;color:var(--ink-dim);font-size:.9rem}
+.radio-row label{display:flex;gap:6px;align-items:center;cursor:pointer}
+
+.banner{
+  background:#4a2f2f;border:1px solid var(--danger);color:#f3c9c9;
+  border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:.9rem;display:none;
+}
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--night-raised);border:1px solid var(--moon);color:var(--ink);
+  padding:10px 20px;border-radius:99px;opacity:0;transition:all .25s;z-index:50;
+  box-shadow:0 6px 24px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+footer{
+  text-align:center;color:var(--ink-dim);font-size:.8rem;
+  padding:20px;border-top:1px solid var(--night-line);
+}
+@media (max-width:560px){
+  h1{font-size:1.7rem}
+  .toolbar{gap:8px}
+  .filters select{min-width:110px}
+}
+
+/* ---------- Sync ---------- */
+dialog{margin:auto}
+header{padding-top:calc(44px + env(safe-area-inset-top))}
+.sync-btn{display:inline-flex;align-items:center;gap:8px}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--ink-dim);flex:none}
+.tone-ok .sync-dot{background:#7ec8a9;box-shadow:0 0 8px #7ec8a9}
+.tone-warn .sync-dot{background:var(--moon)}
+.tone-bad .sync-dot{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+.tone-busy .sync-dot{background:var(--haze);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tone-busy .sync-dot{animation:none}}
+.sync-status{font-size:1.02rem;margin-bottom:4px}
+.sync-sub{color:var(--ink-dim);font-size:.85rem;min-height:1.2em;margin-bottom:14px}
+.sync-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sync-error{background:#3a2640;border:1px solid #5a3151;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:.85rem}
+.sync-error pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Consolas,monospace;font-size:.78rem;margin:6px 0 8px;color:#f3c9c9}
+.sync-tech{border-top:1px solid var(--night-line);padding-top:12px;font-size:.85rem;color:var(--ink-dim)}
+.sync-tech dt{margin-top:8px;color:var(--ink)}
+.sync-tech code{display:block;word-break:break-all;background:var(--night);border:1px solid var(--night-line);border-radius:8px;padding:6px 10px;margin:4px 0;color:var(--moon);font-size:.8rem}
+.conflict-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
+.conflict-grid div{background:var(--night);border:1px solid var(--night-line);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.conflict-diff{color:var(--ink-dim);font-size:.85rem;margin-bottom:14px}
+.choice{display:block;width:100%;text-align:left;margin-bottom:10px;padding:11px 14px}
+.choice small{display:block;color:var(--ink-dim);margin-top:2px;font-size:.8rem}
+.choice.primary small{color:#5a4817}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M42 8a24 24 0 1 0 12 45A26 26 0 0 1 42 8z" fill="#f2cd7e"/>
+      <circle cx="18" cy="16" r="2" fill="#a58ee0"/>
+      <circle cx="12" cy="34" r="1.6" fill="#8fb6e8"/>
+      <circle cx="24" cy="50" r="1.8" fill="#f2cd7e" opacity=".7"/>
+    </svg>
+    <h1>Noc<em>turne</em></h1>
+  </div>
+  <p class="tagline">A quiet place to keep your dreams</p>
+  <p class="dream-count" id="dreamCount" aria-live="polite"></p>
+</header>
+
+<main>
+  <div class="banner" id="storageBanner">
+    ⚠️ This browser is blocking local storage, so dreams typed here won't survive a page reload on this device.
+    Turn off private browsing, or sign in to sync with OneDrive and export regularly.
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" id="btnAdd">🌙 Add a dream</button>
+    <div class="view-toggle" role="group" aria-label="View mode">
+      <button id="btnTimeline" class="active">Timeline</button>
+      <button id="btnList">List</button>
+      <button id="btnStats">Stats</button>
+    </div>
+    <div class="spacer"></div>
+    <button id="btnSync" class="ghost sync-btn" title="Sync with OneDrive"><span class="sync-dot"></span>Sync</button>
+    <button id="btnManageCats" class="ghost">Categories</button>
+    <button id="btnManagePeople" class="ghost">People</button>
+    <button id="btnExport" class="ghost">Export</button>
+    <button id="btnImport" class="ghost">Import</button>
+  </div>
+
+  <div class="filters">
+    <input type="search" id="fSearch" placeholder="Search titles &amp; descriptions…" aria-label="Search dreams">
+    <select id="fCategory" aria-label="Filter by category"><option value="">All categories</option></select>
+    <select id="fPerson" aria-label="Filter by person"><option value="">Anyone</option></select>
+    <select id="fClarity" aria-label="Filter by clarity">
+      <option value="">Any clarity</option>
+      <option value="5">🌕 5 only</option>
+      <option value="4">🌔 4 and up</option>
+      <option value="3">🌓 3 and up</option>
+      <option value="2">🌒 2 and up</option>
+    </select>
+    <select id="fSort" aria-label="Sort order">
+      <option value="desc">Newest first</option>
+      <option value="asc">Oldest first</option>
+    </select>
+  </div>
+
+  <p class="count-note" id="countNote"></p>
+  <div id="dreamContainer"></div>
+</main>
+
+<footer>Nocturne · My Dreams · saved on this device, synced to your own OneDrive</footer>
+
+<!-- ============ Add / edit dream ============ -->
+<dialog id="dlgDream">
+  <div class="modal-head"><h2 id="dreamModalTitle">Add a dream</h2><button class="small ghost" data-close>✕</button></div>
+  <div class="modal-body">
+    <label class="f"><span>Date</span>
+      <input type="date" id="inDate">
+    </label>
+    <label class="f"><span>Title</span>
+      <input type="text" id="inTitle" maxlength="80" placeholder="Flying over the old house…">
+    </label>
+    <label class="f"><span>Category</span>
+      <div class="inline-row">
+        <select class="f-input" id="inCategory"></select>
+        <button class="small" id="btnQuickCat" type="button" title="Manage categories">✎</button>
+      </div>
+    </label>
+    <label class="f"><span>Description</span>
+      <textarea id="inDesc" placeholder="What happened? Places, feelings, colors, strange details…"></textarea>
+    </label>
+    <div class="f"><span style="display:block;margin-bottom:5px;font-size:.88rem;color:var(--ink-dim)">People in this dream</span>
+      <div class="pick-list" id="peoplePicker"></div>
+      <div class="add-row">
+        <input type="text" id="inNewPerson" placeholder="Add a new person…" maxlength="40">
+        <button class="small" id="btnAddPersonInline" type="button">Add</button>
+      </div>
+    </div>
+    <div class="f"><span style="display:block;margin-bottom:5px;font-size:.88rem;color:var(--ink-dim)">Clarity</span>
+      <div class="clarity-pick" id="clarityPick" role="radiogroup" aria-label="Clarity from 1 to 5"></div>
+      <p class="clarity-hint" id="clarityHint">How much do you remember? New moon = hazy, full moon = vivid.</p>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button data-close>Cancel</button>
+    <button class="primary" id="btnSaveDream">Save dream</button>
+  </div>
+</dialog>
+
+<!-- ============ Manage categories ============ -->
+<dialog id="dlgCats">
+  <div class="modal-head"><h2>Categories</h2><button class="small ghost" data-close>✕</button></div>
+  <div class="modal-body">
+    <div id="catList"></div>
+    <div class="add-row">
+      <input type="text" id="inNewCat" placeholder="New category name…" maxlength="30">
+      <input type="color" id="inNewCatColor" value="#8f7fd8" title="Category color">
+      <button class="small" id="btnAddCat">Add</button>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="primary" data-close>Done</button></div>
+</dialog>
+
+<!-- ============ Manage people ============ -->
+<dialog id="dlgPeople">
+  <div class="modal-head"><h2>People</h2><button class="small ghost" data-close>✕</button></div>
+  <div class="modal-body">
+    <div id="peopleList"></div>
+    <div class="add-row">
+      <input type="text" id="inNewPersonM" placeholder="New person…" maxlength="40">
+      <button class="small" id="btnAddPersonM">Add</button>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="primary" data-close>Done</button></div>
+</dialog>
+
+<!-- ============ Export ============ -->
+<dialog id="dlgExport">
+  <div class="modal-head"><h2>Export dreams</h2><button class="small ghost" data-close>✕</button></div>
+  <div class="modal-body">
+    <p style="color:var(--ink-dim);font-size:.9rem;margin-bottom:6px">Which dreams?</p>
+    <div class="radio-row">
+      <label><input type="radio" name="expScope" value="all" checked> All dreams (<span id="expAllCount"></span>)</label>
+      <label><input type="radio" name="expScope" value="filtered"> Currently filtered (<span id="expFiltCount"></span>)</label>
+    </div>
+    <p style="color:var(--ink-dim);font-size:.9rem;margin:12px 0 6px">Format</p>
+    <div class="radio-row">
+      <label><input type="radio" name="expFormat" value="json" checked> JSON (raw data — for AI analysis or re-import on another computer)</label>
+      <label><input type="radio" name="expFormat" value="csv"> CSV (raw data — for spreadsheets)</label>
+      <label><input type="radio" name="expFormat" value="html"> Readable dream book (nicely formatted HTML, printable)</label>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button data-close>Cancel</button>
+    <button class="primary" id="btnDoExport">Download</button>
+  </div>
+</dialog>
+
+<!-- ============ Import ============ -->
+<dialog id="dlgImport">
+  <div class="modal-head"><h2>Import dreams</h2><button class="small ghost" data-close>✕</button></div>
+  <div class="modal-body">
+    <p style="color:var(--ink-dim);font-size:.9rem;margin-bottom:10px">
+      Choose a JSON file previously exported from Nocturne.
+    </p>
+    <input type="file" id="importFile" accept=".json,application/json">
+    <div class="radio-row" style="margin-top:14px">
+      <label><input type="radio" name="impMode" value="merge" checked> Merge (keep current dreams, add new ones)</label>
+      <label><input type="radio" name="impMode" value="replace"> Replace everything</label>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button data-close>Cancel</button>
+    <button class="primary" id="btnDoImport">Import</button>
+  </div>
+</dialog>
+
+<!-- ============ Sync ============ -->
+<dialog id="dlgSync">
+  <div class="modal-head"><h2>Sync with OneDrive</h2><button class="small ghost" data-close>✕</button></div>
+  <div class="modal-body">
+    <p class="sync-status" id="syncStatusLine"></p>
+    <p class="sync-sub" id="syncSubLine"></p>
+    <div class="sync-actions" id="syncActions"></div>
+    <div class="sync-error" id="syncErrorBox" hidden>
+      <strong>Last error</strong>
+      <pre id="syncErrorText"></pre>
+      <button class="small" id="btnCopyErr">Copy error text</button>
+    </div>
+    <div class="sync-tech">
+      <dl>
+        <dt>Redirect address (must match Entra exactly, including the final “/”)</dt>
+        <dd><code id="syncRedirect"></code><button class="small" id="btnCopyRedirect">Copy address</button></dd>
+        <dt>Client ID</dt><dd id="syncClient"></dd>
+        <dt>Data file</dt><dd id="syncFile"></dd>
+      </dl>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="primary" data-close>Done</button></div>
+</dialog>
+
+<!-- ============ Conflict ============ -->
+<dialog id="dlgConflict">
+  <div class="modal-head"><h2>Two different versions</h2><button class="small ghost" data-close title="Decide later">✕</button></div>
+  <div class="modal-body">
+    <p style="color:var(--ink-dim);font-size:.92rem">This device and OneDrive each have changes the other doesn't. Nothing is changed until you choose.</p>
+    <div class="conflict-grid"><div id="cfLocal"></div><div id="cfRemote"></div></div>
+    <p class="conflict-diff" id="cfDiff"></p>
+    <button class="choice primary" id="cfMerge">Merge both
+      <small>Keeps every dream from both sides. A dream you deleted on one side comes back.</small></button>
+    <button class="choice" id="cfLocalBtn">Keep this device's version
+      <small>Replaces the copy on OneDrive.</small></button>
+    <button class="choice" id="cfRemoteBtn">Use the OneDrive version
+      <small>Replaces what's on this device.</small></button>
+    <p style="color:var(--ink-dim);font-size:.8rem">The version that gets replaced is kept as a backup on this device (Sync → Download backup). Closing this window decides later; syncing stays paused until you choose.</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="msal-browser.min.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   Nocturne — My Dreams (local storage + optional OneDrive sync)
+   ============================================================ */
+
+const MOONS = ["🌑","🌒","🌓","🌔","🌕"];
+const CLARITY_WORDS = ["Hazy fragments","A few scenes","Fairly clear","Very clear","Vivid — like being there"];
+const STORE_KEY = "my-dreams-data-v1";   // unique to this app (shared github.io origin)
+
+const DEFAULT_DATA = {
+  dreams: [],
+  categories: [
+    {name:"Pleasant",    color:"#7ec8a9"},
+    {name:"Relaxing",    color:"#8fb6e8"},
+    {name:"Adventurous", color:"#f0a35e"},
+    {name:"Lucid",       color:"#f2cd7e"},
+    {name:"Strange",     color:"#a58ee0"},
+    {name:"Chaotic",     color:"#d67ab1"},
+    {name:"Melancholic", color:"#9b93b8"},
+    {name:"Nightmare",   color:"#d96a6a"}
+  ],
+  people: []
+};
+
+/* ---------- storage (with in-memory fallback) ---------- */
+let memoryStore = null;
+function storageAvailable(){
+  try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }
+  catch(e){ return false; }
+}
+const HAS_LS = storageAvailable();
+if(!HAS_LS) document.getElementById("storageBanner").style.display = "block";
+
+function normalizeData(d){
+  d = d || {};
+  return {
+    dreams: (Array.isArray(d.dreams) ? d.dreams : []).filter(x => x && x.id && x.date),
+    categories: Array.isArray(d.categories) && d.categories.length ? d.categories : structuredClone(DEFAULT_DATA.categories),
+    people: Array.isArray(d.people) ? d.people.map(String) : []
+  };
+}
+function loadData(){
+  try{
+    const raw = HAS_LS ? localStorage.getItem(STORE_KEY) : memoryStore;
+    if(!raw) return structuredClone(DEFAULT_DATA);
+    return normalizeData(JSON.parse(raw));
+  }catch(e){ return structuredClone(DEFAULT_DATA); }
+}
+function writeLocal(){
+  const raw = JSON.stringify(data);
+  if(HAS_LS){ try{ localStorage.setItem(STORE_KEY, raw); }catch(e){ toast("Could not save — storage full?"); } }
+  else memoryStore = raw;
+}
+let onChangeHook = null;
+function saveData(){
+  writeLocal();
+  if(onChangeHook) onChangeHook();
+}
+const touch = d => { d.updatedAt = new Date().toISOString(); };
+
+let data = loadData();
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+function catColor(name){
+  const c = data.categories.find(c=>c.name===name);
+  return c ? c.color : "#8f7fd8";
+}
+function fmtDate(iso){
+  const d = new Date(iso+"T12:00:00");
+  return d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short", year:"numeric"});
+}
+function monthKey(iso){ return iso.slice(0,7); }
+function monthLabel(key){
+  const d = new Date(key+"-15T12:00:00");
+  return d.toLocaleDateString(undefined,{month:"long", year:"numeric"});
+}
+
+/* ---------- starfield ---------- */
+(function(){
+  const box = $("#stars"), n = 40;
+  for(let i=0;i<n;i++){
+    const s = document.createElement("div");
+    s.className = "star";
+    const size = 1 + Math.random()*2.2;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;--d:${(2+Math.random()*4).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+    box.appendChild(s);
+  }
+})();
+
+/* ---------- view state ---------- */
+let viewMode = "timeline";
+let editingId = null;
+let pickedClarity = 3;
+let pickedPeople = new Set();
+
+/* ---------- filtering ---------- */
+function filteredDreams(){
+  const q = $("#fSearch").value.trim().toLowerCase();
+  const cat = $("#fCategory").value;
+  const person = $("#fPerson").value;
+  const minClar = parseInt($("#fClarity").value || "0", 10);
+  const sort = $("#fSort").value;
+  let list = data.dreams.filter(d=>{
+    if(q && !((d.title||"").toLowerCase().includes(q) || (d.description||"").toLowerCase().includes(q))) return false;
+    if(cat && d.category !== cat) return false;
+    if(person && !(d.people||[]).includes(person)) return false;
+    if(minClar && (d.clarity||0) < minClar) return false;
+    return true;
+  });
+  list.sort((a,b)=> sort==="desc" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+  return list;
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  renderFilterOptions();
+  const n = data.dreams.length;
+  $("#dreamCount").textContent = n ? `${n} dream${n!==1?"s":""} logged` : "";
+
+  if(viewMode === "stats"){
+    $("#countNote").textContent = "";
+    renderStats();
+    return;
+  }
+
+  const list = filteredDreams();
+  const box = $("#dreamContainer");
+  $("#countNote").textContent = data.dreams.length
+    ? `${list.length} dream${list.length!==1?"s":""} shown · ${data.dreams.length} total`
+    : "";
+
+  if(!data.dreams.length){
+    box.innerHTML = `<div class="empty"><span class="big">🌙</span>
+      No dreams recorded yet.<br>When you wake up with one, press <strong>Add a dream</strong>.</div>`;
+    return;
+  }
+  if(!list.length){
+    box.innerHTML = `<div class="empty"><span class="big">🔭</span>No dreams match your filters.</div>`;
+    return;
+  }
+
+  if(viewMode === "timeline"){
+    let html = "", currentMonth = "";
+    for(const d of list){
+      const mk = monthKey(d.date);
+      if(mk !== currentMonth){
+        if(currentMonth) html += `</div>`;
+        html += `<div class="month-label">${esc(monthLabel(mk))}</div><div class="timeline">`;
+        currentMonth = mk;
+      }
+      html += cardHTML(d, true);
+    }
+    html += `</div>`;
+    box.innerHTML = html;
+  }else{
+    box.innerHTML = `<div class="listview">` + list.map(d=>cardHTML(d,false)).join("") + `</div>`;
+  }
+
+  // wire card buttons
+  box.querySelectorAll("[data-edit]").forEach(b=>b.onclick = ()=>openDreamModal(b.dataset.edit));
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick = ()=>{
+    const d = data.dreams.find(x=>x.id===b.dataset.del);
+    if(confirm(`Delete "${d?.title||"this dream"}"? This cannot be undone.`)){
+      data.dreams = data.dreams.filter(x=>x.id!==b.dataset.del);
+      saveData(); render(); toast("Dream deleted");
+    }
+  });
+  box.querySelectorAll("[data-more]").forEach(b=>b.onclick = ()=>{
+    const p = box.querySelector(`.card-desc[data-id="${b.dataset.more}"]`);
+    p.classList.toggle("clamp");
+    b.textContent = p.classList.contains("clamp") ? "Read more" : "Show less";
+  });
+}
+
+function cardHTML(d, timeline){
+  const col = catColor(d.category);
+  const moons = MOONS.slice(0, d.clarity||1).join("") ;
+  const long = (d.description||"").length > 220;
+  return `<article class="card" style="--dot:${col}">
+    <div class="card-head">
+      <span class="card-title">${esc(d.title)||"<em>Untitled</em>"}</span>
+      <span class="card-date">${fmtDate(d.date)}</span>
+      ${d.category?`<span class="chip" style="--c:${col}">${esc(d.category)}</span>`:""}
+      <span class="moons" title="Clarity ${d.clarity||"?"}/5">${moons}</span>
+    </div>
+    ${d.description?`<p class="card-desc ${long?"clamp":""}" data-id="${d.id}">${esc(d.description)}</p>`:""}
+    ${(d.people&&d.people.length)?`<div class="card-people">${d.people.map(p=>`<span class="person-tag">👤 ${esc(p)}</span>`).join("")}</div>`:""}
+    <div class="card-actions">
+      ${long?`<button class="small ghost" data-more="${d.id}">Read more</button>`:""}
+      <button class="small" data-edit="${d.id}">Edit</button>
+      <button class="small danger ghost" data-del="${d.id}">Delete</button>
+    </div>
+  </article>`;
+}
+
+function renderFilterOptions(){
+  const catSel = $("#fCategory"), pSel = $("#fPerson");
+  const keepC = catSel.value, keepP = pSel.value;
+  catSel.innerHTML = `<option value="">All categories</option>` +
+    data.categories.map(c=>`<option>${esc(c.name)}</option>`).join("");
+  pSel.innerHTML = `<option value="">Anyone</option>` +
+    data.people.map(p=>`<option>${esc(p)}</option>`).join("");
+  if([...catSel.options].some(o=>o.value===keepC)) catSel.value = keepC;
+  if([...pSel.options].some(o=>o.value===keepP)) pSel.value = keepP;
+}
+
+/* ---------- statistics dashboard ---------- */
+function renderStats(){
+  const box = $("#dreamContainer");
+  const dreams = data.dreams;
+  if(!dreams.length){
+    box.innerHTML = `<div class="empty"><span class="big">📊</span>
+      No statistics yet — the dashboard will fill up as you record dreams.</div>`;
+    return;
+  }
+
+  // ---- summary tiles ----
+  const avgClarity = dreams.reduce((s,d)=>s+(d.clarity||0),0)/dreams.length;
+  const catCount = {};
+  dreams.forEach(d=>{ if(d.category) catCount[d.category]=(catCount[d.category]||0)+1; });
+  const topCat = Object.entries(catCount).sort((a,b)=>b[1]-a[1])[0];
+  const monthCount = {};
+  dreams.forEach(d=>{ const k=monthKey(d.date); monthCount[k]=(monthCount[k]||0)+1; });
+  const monthsSpan = Object.keys(monthCount).length;
+  const perMonth = dreams.length / Math.max(1, monthsSpan);
+  const nightmareCat = data.categories.find(c=>/nightmare/i.test(c.name));
+  const nightmares = nightmareCat ? (catCount[nightmareCat.name]||0) : 0;
+
+  let html = `<div class="stats-grid">
+    <div class="stat-tile"><div class="num">${dreams.length}</div><div class="lbl">dreams logged</div></div>
+    <div class="stat-tile"><div class="num">${avgClarity.toFixed(1)} ${MOONS[Math.min(4,Math.max(0,Math.round(avgClarity)-1))]}</div><div class="lbl">average clarity</div></div>
+    <div class="stat-tile"><div class="num" style="font-size:1.25rem;padding-top:8px">${topCat?esc(topCat[0]):"—"}</div><div class="lbl">most common mood</div></div>
+    <div class="stat-tile"><div class="num">${perMonth.toFixed(1)}</div><div class="lbl">dreams / month</div></div>
+  </div>`;
+
+  // ---- dreams per month (last 12 months with data range) ----
+  const monthKeys = Object.keys(monthCount).sort();
+  const first = monthKeys[0], last = monthKeys[monthKeys.length-1];
+  const allMonths = [];
+  {
+    let [y,m] = first.split("-").map(Number);
+    const [ly,lm] = last.split("-").map(Number);
+    while(y<ly || (y===ly && m<=lm)){
+      allMonths.push(`${y}-${String(m).padStart(2,"0")}`);
+      m++; if(m>12){m=1;y++;}
+    }
+  }
+  const shown = allMonths.slice(-12);
+  const maxM = Math.max(...shown.map(k=>monthCount[k]||0), 1);
+  html += `<div class="stat-panel"><h3>Dreams per month${allMonths.length>12?" (last 12)":""}</h3>
+    <div class="bar-chart">` + shown.map(k=>{
+      const v = monthCount[k]||0;
+      const short = new Date(k+"-15T12:00:00").toLocaleDateString(undefined,{month:"short"});
+      return `<div class="bar-col">
+        <span class="val">${v||""}</span>
+        <div class="bar" style="height:${Math.max(3, v/maxM*100)}px"></div>
+        <span class="lbl">${esc(short)}</span>
+      </div>`;
+    }).join("") + `</div></div>`;
+
+  // ---- category distribution ----
+  const catRows = Object.entries(catCount).sort((a,b)=>b[1]-a[1]);
+  if(catRows.length){
+    const maxC = catRows[0][1];
+    html += `<div class="stat-panel"><h3>Moods of your dreams</h3>` +
+      catRows.map(([name,n])=>`<div class="hbar-row">
+        <span class="name">${esc(name)}</span>
+        <div class="track"><div class="fill" style="--c:${catColor(name)};width:${(n/maxC*100).toFixed(1)}%"></div></div>
+        <span class="n">${n}</span>
+      </div>`).join("") + `</div>`;
+  }
+
+  // ---- clarity distribution ----
+  const clar = [0,0,0,0,0];
+  dreams.forEach(d=>{ const c=Math.min(5,Math.max(1,d.clarity||1)); clar[c-1]++; });
+  const maxCl = Math.max(...clar,1);
+  html += `<div class="stat-panel"><h3>Clarity distribution</h3>` +
+    clar.map((n,i)=>`<div class="hbar-row">
+      <span class="name">${MOONS[i]} ${i+1}/5</span>
+      <div class="track"><div class="fill" style="--c:var(--moon);width:${(n/maxCl*100).toFixed(1)}%"></div></div>
+      <span class="n">${n}</span>
+    </div>`).join("") + `</div>`;
+
+  // ---- average clarity over time (line) ----
+  if(shown.length >= 2){
+    const avgByMonth = shown.map(k=>{
+      const ds = dreams.filter(d=>monthKey(d.date)===k);
+      return ds.length ? ds.reduce((s,d)=>s+(d.clarity||0),0)/ds.length : null;
+    });
+    const W=600, H=140, PAD=24;
+    const x = i => PAD + i*(W-2*PAD)/Math.max(1,shown.length-1);
+    const y = v => H-PAD - (v-1)/4*(H-2*PAD);
+    let path = "", dots = "";
+    let started = false;
+    avgByMonth.forEach((v,i)=>{
+      if(v===null) return;
+      path += (started?" L":"M") + `${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+      dots += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5" fill="#f2cd7e"/>`;
+      started = true;
+    });
+    const labels = shown.map((k,i)=>{
+      const short = new Date(k+"-15T12:00:00").toLocaleDateString(undefined,{month:"short"});
+      return `<text x="${x(i).toFixed(1)}" y="${H-6}" font-size="9" fill="#a89fce" text-anchor="middle">${esc(short)}</text>`;
+    }).join("");
+    const grid = [1,2,3,4,5].map(v=>
+      `<line x1="${PAD}" y1="${y(v)}" x2="${W-PAD}" y2="${y(v)}" stroke="#3b3170" stroke-width="0.6"/>
+       <text x="${PAD-8}" y="${y(v)+3}" font-size="9" fill="#a89fce" text-anchor="end">${v}</text>`).join("");
+    html += `<div class="stat-panel"><h3>Average clarity over time</h3>
+      <svg class="clarity-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average clarity per month">
+        ${grid}
+        <path d="${path}" fill="none" stroke="#8f7fd8" stroke-width="2"/>
+        ${dots}${labels}
+      </svg></div>`;
+  }
+
+  // ---- top people ----
+  const peopleCount = {};
+  dreams.forEach(d=>(d.people||[]).forEach(p=>{ peopleCount[p]=(peopleCount[p]||0)+1; }));
+  const pRows = Object.entries(peopleCount).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(pRows.length){
+    const maxP = pRows[0][1];
+    html += `<div class="stat-panel"><h3>Who visits your dreams most</h3>` +
+      pRows.map(([name,n])=>`<div class="hbar-row">
+        <span class="name">👤 ${esc(name)}</span>
+        <div class="track"><div class="fill" style="--c:#8fb6e8;width:${(n/maxP*100).toFixed(1)}%"></div></div>
+        <span class="n">${n}</span>
+      </div>`).join("") + `</div>`;
+  }
+
+  box.innerHTML = html;
+}
+
+/* ---------- dream modal ---------- */
+function openDreamModal(id){
+  editingId = id || null;
+  const d = id ? data.dreams.find(x=>x.id===id) : null;
+  $("#dreamModalTitle").textContent = d ? "Edit dream" : "Add a dream";
+  $("#inDate").value = d ? d.date : new Date().toISOString().slice(0,10);
+  $("#inTitle").value = d ? d.title : "";
+  $("#inDesc").value = d ? d.description : "";
+  pickedClarity = d ? (d.clarity||3) : 3;
+  pickedPeople = new Set(d ? (d.people||[]) : []);
+  renderCategoryOptions(d ? d.category : "");
+  renderClarityPick();
+  renderPeoplePicker();
+  $("#dlgDream").showModal();
+  $("#inTitle").focus();
+}
+
+function renderCategoryOptions(selected){
+  const sel = $("#inCategory");
+  sel.innerHTML = data.categories.map(c=>`<option ${c.name===selected?"selected":""}>${esc(c.name)}</option>`).join("");
+  if(selected && ![...sel.options].some(o=>o.value===selected)){
+    sel.insertAdjacentHTML("beforeend", `<option selected>${esc(selected)}</option>`);
+  }
+}
+function renderClarityPick(){
+  const box = $("#clarityPick");
+  box.innerHTML = "";
+  for(let i=1;i<=5;i++){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = MOONS[i-1];
+    b.title = `${i} — ${CLARITY_WORDS[i-1]}`;
+    b.setAttribute("role","radio");
+    b.setAttribute("aria-checked", i===pickedClarity ? "true":"false");
+    if(i<=pickedClarity) b.classList.add("on");
+    b.onclick = ()=>{ pickedClarity = i; renderClarityPick(); };
+    box.appendChild(b);
+  }
+  $("#clarityHint").textContent = `${pickedClarity}/5 — ${CLARITY_WORDS[pickedClarity-1]}`;
+}
+function renderPeoplePicker(){
+  const box = $("#peoplePicker");
+  if(!data.people.length){
+    box.innerHTML = `<span style="color:var(--ink-dim);font-size:.85rem">No people yet — add one below.</span>`;
+    return;
+  }
+  box.innerHTML = "";
+  for(const p of data.people){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = p;
+    if(pickedPeople.has(p)) b.classList.add("on");
+    b.onclick = ()=>{ pickedPeople.has(p) ? pickedPeople.delete(p) : pickedPeople.add(p); renderPeoplePicker(); };
+    box.appendChild(b);
+  }
+}
+
+$("#btnAddPersonInline").onclick = ()=>{
+  const v = $("#inNewPerson").value.trim();
+  if(!v) return;
+  if(!data.people.includes(v)){ data.people.push(v); data.people.sort((a,b)=>a.localeCompare(b)); saveData(); }
+  pickedPeople.add(v);
+  $("#inNewPerson").value = "";
+  renderPeoplePicker();
+};
+$("#inNewPerson").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#btnAddPersonInline").click(); }});
+
+$("#btnSaveDream").onclick = ()=>{
+  const date = $("#inDate").value;
+  const title = $("#inTitle").value.trim();
+  if(!date){ toast("Please pick a date"); $("#inDate").focus(); return; }
+  if(!title){ toast("Please give your dream a title"); $("#inTitle").focus(); return; }
+  const dream = {
+    id: editingId || uid(),
+    date,
+    title,
+    category: $("#inCategory").value,
+    description: $("#inDesc").value.trim(),
+    people: [...pickedPeople],
+    clarity: pickedClarity,
+    createdAt: editingId ? (data.dreams.find(x=>x.id===editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  if(editingId){
+    data.dreams = data.dreams.map(x=>x.id===editingId ? dream : x);
+    toast("Dream updated");
+  }else{
+    data.dreams.push(dream);
+    toast("Dream saved 🌙");
+  }
+  saveData();
+  $("#dlgDream").close();
+  render();
+};
+
+/* ---------- categories manage ---------- */
+function renderCatList(){
+  const box = $("#catList");
+  box.innerHTML = "";
+  data.categories.forEach((c,i)=>{
+    const row = document.createElement("div");
+    row.className = "manage-row";
+    row.innerHTML = `
+      <input type="color" value="${c.color}" aria-label="Color for ${esc(c.name)}">
+      <input type="text" value="${esc(c.name)}" maxlength="30" aria-label="Category name">
+      <button class="small danger ghost">Delete</button>`;
+    const [colorIn, nameIn, delBtn] = row.querySelectorAll("input,button");
+    colorIn.oninput = ()=>{ c.color = colorIn.value; saveData(); render(); };
+    nameIn.onchange = ()=>{
+      const nv = nameIn.value.trim();
+      if(!nv){ nameIn.value = c.name; return; }
+      // rename in dreams too
+      data.dreams.forEach(d=>{ if(d.category===c.name){ d.category = nv; touch(d); } });
+      c.name = nv; saveData(); render();
+    };
+    delBtn.onclick = ()=>{
+      const used = data.dreams.filter(d=>d.category===c.name).length;
+      if(used && !confirm(`"${c.name}" is used by ${used} dream(s). Those dreams will keep the label but it will no longer be in the list. Delete anyway?`)) return;
+      data.categories.splice(i,1); saveData(); renderCatList(); render();
+    };
+    box.appendChild(row);
+  });
+  if(!data.categories.length) box.innerHTML = `<p style="color:var(--ink-dim)">No categories yet.</p>`;
+}
+$("#btnAddCat").onclick = ()=>{
+  const v = $("#inNewCat").value.trim();
+  if(!v) return;
+  if(data.categories.some(c=>c.name.toLowerCase()===v.toLowerCase())){ toast("That category already exists"); return; }
+  data.categories.push({name:v, color:$("#inNewCatColor").value});
+  $("#inNewCat").value = "";
+  saveData(); renderCatList(); render();
+};
+$("#inNewCat").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#btnAddCat").click(); }});
+
+/* ---------- people manage ---------- */
+function renderPeopleList(){
+  const box = $("#peopleList");
+  box.innerHTML = "";
+  data.people.forEach((p,i)=>{
+    const row = document.createElement("div");
+    row.className = "manage-row";
+    row.innerHTML = `<input type="text" value="${esc(p)}" maxlength="40" aria-label="Person name">
+      <button class="small danger ghost">Delete</button>`;
+    const [nameIn, delBtn] = row.querySelectorAll("input,button");
+    nameIn.onchange = ()=>{
+      const nv = nameIn.value.trim();
+      if(!nv){ nameIn.value = p; return; }
+      data.dreams.forEach(d=>{ if((d.people||[]).includes(p)){ d.people = d.people.map(x=>x===p?nv:x); touch(d); } });
+      data.people[i] = nv; saveData(); renderPeopleList(); render();
+    };
+    delBtn.onclick = ()=>{
+      const used = data.dreams.filter(d=>(d.people||[]).includes(p)).length;
+      if(used && !confirm(`"${p}" appears in ${used} dream(s) and will be removed from them. Delete?`)) return;
+      data.dreams.forEach(d=>{ if((d.people||[]).includes(p)){ d.people = d.people.filter(x=>x!==p); touch(d); } });
+      data.people.splice(i,1); saveData(); renderPeopleList(); render();
+    };
+    box.appendChild(row);
+  });
+  if(!data.people.length) box.innerHTML = `<p style="color:var(--ink-dim)">No people yet.</p>`;
+}
+$("#btnAddPersonM").onclick = ()=>{
+  const v = $("#inNewPersonM").value.trim();
+  if(!v) return;
+  if(data.people.includes(v)){ toast("Already in the list"); return; }
+  data.people.push(v); data.people.sort((a,b)=>a.localeCompare(b));
+  $("#inNewPersonM").value = "";
+  saveData(); renderPeopleList(); render();
+};
+$("#inNewPersonM").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#btnAddPersonM").click(); }});
+
+/* ---------- export ---------- */
+function download(filename, text, mime){
+  const blob = new Blob([text], {type:mime});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+}
+function csvCell(v){
+  v = String(v??"");
+  return /[",\n;]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v;
+}
+
+/* Readable "dream book" export — a standalone, print-friendly page */
+function dreamBookHTML(dreams){
+  const sorted = [...dreams].sort((a,b)=>a.date.localeCompare(b.date));
+  let body = "", currentMonth = "";
+  for(const d of sorted){
+    const mk = monthKey(d.date);
+    if(mk !== currentMonth){
+      body += `<h2>${esc(monthLabel(mk))}</h2>`;
+      currentMonth = mk;
+    }
+    const col = catColor(d.category);
+    body += `<article>
+      <header>
+        <h3>${esc(d.title)||"Untitled"}</h3>
+        <p class="meta">${esc(fmtDate(d.date))}
+          ${d.category?` · <span class="cat" style="border-color:${col};color:${col}">${esc(d.category)}</span>`:""}
+          · clarity ${d.clarity||"?"}/5 ${MOONS.slice(0,d.clarity||1).join("")}</p>
+      </header>
+      ${d.description?`<p class="desc">${esc(d.description).replace(/\n/g,"<br>")}</p>`:""}
+      ${(d.people&&d.people.length)?`<p class="people">With: ${d.people.map(esc).join(", ")}</p>`:""}
+    </article>`;
+  }
+  const from = sorted.length?fmtDate(sorted[0].date):"", to = sorted.length?fmtDate(sorted[sorted.length-1].date):"";
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dream Book</title>
+<style>
+  body{font-family:Georgia,'Times New Roman',serif;color:#2a2438;background:#faf7f0;
+       max-width:720px;margin:0 auto;padding:40px 24px;line-height:1.6}
+  .cover{text-align:center;margin-bottom:50px;padding-bottom:30px;border-bottom:1px solid #d8d2c4}
+  .cover h1{font-size:2.4rem;font-weight:normal;letter-spacing:1px}
+  .cover .moon{font-size:2.6rem;display:block;margin-bottom:8px}
+  .cover p{color:#8a8398;font-style:italic}
+  h2{font-size:1.4rem;font-style:italic;color:#6b5fa8;margin:44px 0 6px;
+     border-bottom:1px solid #d8d2c4;padding-bottom:6px}
+  article{margin:26px 0;page-break-inside:avoid}
+  h3{font-size:1.15rem;margin:0}
+  .meta{color:#8a8398;font-size:.85rem;margin:2px 0 8px}
+  .cat{border:1px solid;border-radius:99px;padding:1px 9px;font-size:.8rem}
+  .desc{margin:0;white-space:normal}
+  .people{color:#8a8398;font-size:.88rem;font-style:italic;margin:6px 0 0}
+  @media print{ body{background:#fff;padding:0} .cover{margin-top:30vh} h2{page-break-before:always;margin-top:0} .cover+h2{page-break-before:avoid} }
+</style></head><body>
+<div class="cover">
+  <span class="moon">🌙</span>
+  <h1>My Dream Book</h1>
+  <p>${sorted.length} dream${sorted.length!==1?"s":""}${sorted.length?` · ${esc(from)} — ${esc(to)}`:""}</p>
+  <p>Exported from Nocturne on ${esc(new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}))}</p>
+</div>
+${body}
+</body></html>`;
+}
+$("#btnDoExport").onclick = ()=>{
+  const scope = document.querySelector("input[name=expScope]:checked").value;
+  const format = document.querySelector("input[name=expFormat]:checked").value;
+  const dreams = scope==="all" ? [...data.dreams].sort((a,b)=>a.date.localeCompare(b.date)) : filteredDreams();
+  const stamp = new Date().toISOString().slice(0,10);
+  if(format==="json"){
+    const payload = {app:"nocturne-dream-journal", version:1, exportedAt:new Date().toISOString(),
+      categories:data.categories, people:data.people, dreams};
+    download(`dreams-${stamp}.json`, JSON.stringify(payload,null,2), "application/json");
+  }else if(format==="csv"){
+    const head = ["date","title","category","clarity","people","description"];
+    const rows = dreams.map(d=>[d.date,d.title,d.category,d.clarity,(d.people||[]).join("; "),d.description].map(csvCell).join(","));
+    download(`dreams-${stamp}.csv`, "\uFEFF"+head.join(",")+"\n"+rows.join("\n"), "text/csv;charset=utf-8");
+  }else{
+    download(`dream-book-${stamp}.html`, dreamBookHTML(dreams), "text/html;charset=utf-8");
+  }
+  $("#dlgExport").close();
+  toast(`Exported ${dreams.length} dream${dreams.length!==1?"s":""}`);
+};
+
+/* ---------- import ---------- */
+$("#btnDoImport").onclick = async ()=>{
+  const file = $("#importFile").files[0];
+  if(!file){ toast("Choose a file first"); return; }
+  let payload;
+  try{ payload = JSON.parse(await file.text()); }
+  catch(e){ toast("That file is not valid JSON"); return; }
+  const dreams = Array.isArray(payload.dreams) ? payload.dreams : (Array.isArray(payload) ? payload : null);
+  if(!dreams){ toast("No dreams found in that file"); return; }
+  const clean = dreams.filter(d=>d && d.date && d.title!==undefined).map(d=>({
+    id: d.id || uid(),
+    date: String(d.date).slice(0,10),
+    title: String(d.title||""),
+    category: String(d.category||""),
+    description: String(d.description||""),
+    people: Array.isArray(d.people) ? d.people.map(String) : [],
+    clarity: Math.min(5, Math.max(1, parseInt(d.clarity)||3)),
+    createdAt: d.createdAt || new Date().toISOString(),
+    updatedAt: d.updatedAt || d.createdAt || new Date().toISOString()
+  }));
+  const mode = document.querySelector("input[name=impMode]:checked").value;
+  if(mode==="replace"){
+    data.dreams = clean;
+    if(Array.isArray(payload.categories) && payload.categories.length) data.categories = payload.categories;
+    if(Array.isArray(payload.people)) data.people = payload.people;
+  }else{
+    const existing = new Set(data.dreams.map(d=>d.id));
+    let added = 0;
+    for(const d of clean){ if(!existing.has(d.id)){ data.dreams.push(d); added++; } }
+    if(Array.isArray(payload.categories)) for(const c of payload.categories){
+      if(c && c.name && !data.categories.some(x=>x.name===c.name)) data.categories.push({name:String(c.name), color:c.color||"#8f7fd8"});
+    }
+    if(Array.isArray(payload.people)) for(const p of payload.people){
+      if(p && !data.people.includes(String(p))) data.people.push(String(p));
+    }
+    data.people.sort((a,b)=>a.localeCompare(b));
+  }
+  // people mentioned in dreams should exist in the list
+  for(const d of data.dreams) for(const p of (d.people||[])) if(!data.people.includes(p)) data.people.push(p);
+  saveData();
+  $("#dlgImport").close();
+  $("#importFile").value = "";
+  render();
+  toast(`Import complete — ${data.dreams.length} dreams total`);
+};
+
+/* ---------- toolbar & filters wiring ---------- */
+$("#btnAdd").onclick = ()=>openDreamModal(null);
+function setView(mode){
+  viewMode = mode;
+  $("#btnTimeline").classList.toggle("active", mode==="timeline");
+  $("#btnList").classList.toggle("active", mode==="list");
+  $("#btnStats").classList.toggle("active", mode==="stats");
+  render();
+}
+$("#btnTimeline").onclick = ()=>setView("timeline");
+$("#btnList").onclick = ()=>setView("list");
+$("#btnStats").onclick = ()=>setView("stats");
+$("#btnManageCats").onclick = ()=>{ renderCatList(); $("#dlgCats").showModal(); };
+$("#btnQuickCat").onclick = ()=>{ renderCatList(); $("#dlgCats").showModal(); };
+$("#btnManagePeople").onclick = ()=>{ renderPeopleList(); $("#dlgPeople").showModal(); };
+$("#btnExport").onclick = ()=>{
+  $("#expAllCount").textContent = data.dreams.length;
+  $("#expFiltCount").textContent = filteredDreams().length;
+  $("#dlgExport").showModal();
+};
+$("#btnImport").onclick = ()=>$("#dlgImport").showModal();
+
+["fSearch","fCategory","fPerson","fClarity","fSort"].forEach(id=>{
+  $("#"+id).addEventListener("input", render);
+});
+
+// close buttons & re-sync category select when cats modal closes
+document.querySelectorAll("dialog [data-close]").forEach(b=>{
+  b.onclick = ()=>b.closest("dialog").close();
+});
+$("#dlgCats").addEventListener("close", ()=>{
+  if($("#dlgDream").open) renderCategoryOptions($("#inCategory").value);
+});
+
+/* ============================================================
+   OneDrive sync — MSAL redirect sign-in + Microsoft Graph app folder
+   One JSON file (config.js → FILE_NAME) in the OneDrive app folder.
+   Nothing is ever overwritten silently: conflicts ask you first.
+   ============================================================ */
+const Sync = (() => {
+  const CFG = window.APP_CONFIG || {};
+  const CLIENT_ID = String(CFG.CLIENT_ID || "").trim();
+  const FILE_NAME = String(CFG.FILE_NAME || "my-dreams-data.json").trim();
+  const CONFIGURED = !!CLIENT_ID && !/PASTE-YOUR/i.test(CLIENT_ID);
+  const SCOPES = ["Files.ReadWrite.AppFolder"];
+  const AUTHORITY = "https://login.microsoftonline.com/consumers";
+  const REDIRECT_URI = location.origin + location.pathname.replace(/[^/]*$/, "");
+  const GRAPH_FILE = "https://graph.microsoft.com/v1.0/me/drive/special/approot:/" + encodeURIComponent(FILE_NAME);
+  const SYNC_KEY = "my-dreams-sync-v1";
+  const BACKUP_KEY = "my-dreams-backup-v1";
+  const PUSH_DELAY = 2500, POLL_EVERY = 60000;
+
+  /* ---------- small helpers ---------- */
+  function canon(v){
+    if(Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    if(v && typeof v === "object") return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+    return JSON.stringify(v);
+  }
+  function h53(str){ // cyrb53 string hash
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for(let i = 0; i < str.length; i++){
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  const snapshotOf = d => ({dreams: d.dreams, categories: d.categories, people: d.people});
+  const hashOf = d => h53(canon(snapshotOf(d)));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const isPristine = () => hashOf(data) === hashOf(DEFAULT_DATA);
+  const stamp = d => new Date(d).toLocaleString(undefined, {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+
+  /* ---------- persistent sync state (separate from the dream data) ---------- */
+  let memState = {};
+  function loadState(){
+    try{ return JSON.parse((HAS_LS ? localStorage.getItem(SYNC_KEY) : null) || "{}") || {}; }
+    catch(e){ return {}; }
+  }
+  let S = HAS_LS ? loadState() : memState;
+  if(!S.deviceId) S.deviceId = "dev-" + Math.random().toString(36).slice(2, 8);
+  function saveState(){
+    if(HAS_LS){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(S)); }catch(e){} }
+  }
+  function resetLinkState(){ S = {deviceId: S.deviceId}; saveState(); }
+
+  /* ---------- backup of whichever side loses a conflict ---------- */
+  function saveBackup(label, snap){
+    if(!HAS_LS) return;
+    try{ localStorage.setItem(BACKUP_KEY, JSON.stringify({label, at: new Date().toISOString(), data: snap})); }catch(e){}
+  }
+  function loadBackup(){
+    try{ return JSON.parse(localStorage.getItem(BACKUP_KEY) || "null"); }catch(e){ return null; }
+  }
+  function downloadBackup(){
+    const b = loadBackup(); if(!b) return;
+    const payload = Object.assign({app:"nocturne-dream-journal", version:1, exportedAt:b.at}, b.data);
+    download(`dreams-backup-${b.at.slice(0,10)}.json`, JSON.stringify(payload, null, 2), "application/json");
+  }
+
+  /* ---------- status ---------- */
+  let msalApp = null, account = null;
+  let state = CONFIGURED ? "signedout" : "off";
+  let detail = "", lastError = "";
+  let running = false, rerun = false, pushTimer = null, pollTimer = null;
+  let pending = null;           // unresolved conflict {remote, etag, info}
+  let currentReason = "";
+
+  const isDirty = () => hashOf(data) !== S.syncedHash;
+  function effective(){ return state === "idle" && isDirty() ? "dirty" : state; }
+  function setState(s, d){ state = s; detail = d || ""; renderUI(); }
+
+  const LABELS = {
+    off:["Sync off","off"], signedout:["Sign in","warn"], idle:["Synced","ok"], dirty:["Not synced yet","warn"],
+    syncing:["Syncing…","busy"], offline:["Offline","warn"], needsauth:["Sign in again","warn"],
+    conflict:["Conflict","bad"], error:["Sync error","bad"]
+  };
+  const LINES = {
+    off:"Sync isn't set up. Your dreams are saved on this device only. To turn sync on, paste your Client ID into config.js (see the setup guide).",
+    signedout:"Not signed in. Your dreams are saved on this device only.",
+    idle:"Up to date with OneDrive.",
+    dirty:"Changes are saved on this device and waiting to sync.",
+    syncing:"Syncing…",
+    offline:"No connection. Changes are saved on this device and will sync when you're back online.",
+    needsauth:"Your Microsoft sign-in has expired. Sign in again to continue syncing.",
+    conflict:"This device and OneDrive both have changes. Choose which version to keep.",
+    error:"Sync didn't work. Your dreams are safe on this device."
+  };
+
+  function fmtErr(e, what){
+    let s = (what ? what + " — " : "");
+    s += (e && e.name && e.name !== "Error" ? e.name + ": " : "");
+    s += (e && e.errorCode ? e.errorCode + " — " : "");
+    s += (e && (e.errorMessage || e.message)) || String(e);
+    return s.slice(0, 1500);
+  }
+  function fail(e, what){
+    lastError = `[${new Date().toLocaleString()}] ` + fmtErr(e, what);
+    console.error("Sync error:", e);
+    setState("error", "");
+  }
+
+  /* ---------- UI ---------- */
+  function renderUI(){
+    const eff = effective();
+    const btn = $("#btnSync");
+    if(btn){
+      const [label, tone] = LABELS[eff];
+      btn.className = "ghost sync-btn tone-" + tone;
+      btn.innerHTML = `<span class="sync-dot"></span>${esc(label)}`;
+      btn.title = LINES[eff];
+    }
+    const dlg = $("#dlgSync");
+    if(!dlg || !dlg.open) return;
+    $("#syncStatusLine").textContent = LINES[eff] + (detail ? " " + detail : "");
+    const bits = [];
+    if(account) bits.push(account.username);
+    if(S.lastSyncAt) bits.push("last sync " + stamp(S.lastSyncAt));
+    $("#syncSubLine").textContent = bits.join(" · ");
+    $("#syncRedirect").textContent = REDIRECT_URI;
+    $("#syncClient").textContent = CONFIGURED ? CLIENT_ID.slice(0, 8) + "… (set)" : "not set — edit config.js";
+    $("#syncFile").textContent = "OneDrive › Apps › (your app registration name) › " + FILE_NAME;
+    const box = $("#syncActions"); box.innerHTML = "";
+    const add = (text, cls, fn) => { const b = document.createElement("button"); b.textContent = text; if(cls) b.className = cls; b.onclick = fn; box.appendChild(b); };
+    if(CONFIGURED && msalApp){
+      if(!account) add("Sign in with Microsoft", "primary", signIn);
+      else{
+        if(pending) add("Resolve conflict…", "primary", openConflict);
+        else if(state === "needsauth") add("Sign in again", "primary", signIn);
+        add("Sync now", pending || state === "needsauth" ? "" : "primary", () => syncNow("manual"));
+        add("Sign out", "", () => signOut(false));
+        add("Sign out and clear this device", "danger", () => signOut(true));
+      }
+    }
+    if(loadBackup()) add("Download backup of replaced data", "ghost", downloadBackup);
+    const eb = $("#syncErrorBox");
+    eb.hidden = !lastError;
+    $("#syncErrorText").textContent = lastError;
+  }
+  function openDialog(){ $("#dlgSync").showModal(); renderUI(); }
+
+  /* ---------- sign-in (MSAL, redirect flow, PKCE) ---------- */
+  async function init(){
+    renderUI();
+    if(!CONFIGURED) return;
+    if(typeof msal === "undefined"){
+      lastError = "The sign-in library (msal-browser.min.js) did not load. Check that the file is in the repository next to index.html.";
+      setState("error"); return;
+    }
+    try{
+      msalApp = new msal.PublicClientApplication({
+        auth:{clientId: CLIENT_ID, authority: AUTHORITY, redirectUri: REDIRECT_URI, postLogoutRedirectUri: REDIRECT_URI, navigateToLoginRequestUrl: false},
+        cache:{cacheLocation: "localStorage"}
+      });
+      await msalApp.initialize();
+      const res = await msalApp.handleRedirectPromise();
+      if(res && res.account) msalApp.setActiveAccount(res.account);
+      account = msalApp.getActiveAccount() || msalApp.getAllAccounts()[0] || null;
+      if(account) msalApp.setActiveAccount(account);
+    }catch(e){
+      fail(e, "Sign-in failed");
+      toast("Sign-in failed — open Sync for details");
+      return;
+    }
+    if(!account){ setState("signedout"); return; }
+    if(S.accountId && S.accountId !== account.homeAccountId) resetLinkState();   // different Microsoft account → treat as a new link
+    S.accountId = account.homeAccountId; saveState();
+    setState("idle");
+    startTimers();
+    syncNow("start");
+  }
+  async function signIn(){
+    if(!msalApp) return;
+    try{
+      setState("syncing", "Opening Microsoft sign-in…");
+      await msalApp.loginRedirect({scopes: SCOPES, redirectUri: REDIRECT_URI, loginHint: account ? account.username : undefined});
+    }catch(e){ fail(e, "Sign-in failed"); }
+  }
+  async function signOut(clear){
+    if(clear){
+      const warn = isDirty() ? "\n\nThis device has changes that are NOT on OneDrive yet — they will be lost." : "";
+      if(!confirm("Remove all My-Dreams data and the sign-in from this device? Your copy on OneDrive stays untouched." + warn)) return;
+    }
+    clearTimeout(pushTimer);
+    try{ if(msalApp) await msalApp.clearCache({account}); }catch(e){ console.warn(e); }
+    account = null; pending = null; lastError = "";
+    if(clear){
+      try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(BACKUP_KEY); }catch(e){}
+      data = structuredClone(DEFAULT_DATA);
+      resetLinkState();
+      render();
+      toast("This device was cleared");
+    }else{
+      toast("Signed out");
+    }
+    setState("signedout");
+  }
+
+  async function getToken(){
+    if(!account) throw Object.assign(new Error("Not signed in"), {authNeeded: true});
+    try{
+      const r = await msalApp.acquireTokenSilent({scopes: SCOPES, account});
+      return r.accessToken;
+    }catch(e){
+      const code = String(e.errorCode || e.message || "");
+      if((typeof msal !== "undefined" && e instanceof msal.InteractionRequiredAuthError) ||
+         /interaction_required|login_required|consent_required|no_tokens_found|invalid_grant|token_refresh_required/i.test(code)){
+        throw Object.assign(new Error("Sign-in needed"), {authNeeded: true});
+      }
+      throw e;
+    }
+  }
+
+  /* ---------- Microsoft Graph calls ---------- */
+  async function httpError(r, what){
+    let code = "", msg = "";
+    try{ const j = await r.json(); code = (j.error && j.error.code) || ""; msg = (j.error && j.error.message) || ""; }catch(e){}
+    const err = new Error(`${what}: HTTP ${r.status} ${code} ${msg}`.trim());
+    if(r.status === 401) err.authNeeded = true;
+    err.status = r.status;
+    return err;
+  }
+  async function remoteMeta(tk){
+    const r = await fetch(GRAPH_FILE + "?select=id,eTag,size,lastModifiedDateTime", {headers:{Authorization:"Bearer " + tk}, cache:"no-store"});
+    if(r.status === 404) return null;
+    if(!r.ok) throw await httpError(r, "Reading file info from OneDrive");
+    const j = await r.json();
+    return {etag: j.eTag, modified: j.lastModifiedDateTime, size: j.size};
+  }
+  async function remoteRead(tk){
+    const r = await fetch(GRAPH_FILE + ":/content", {headers:{Authorization:"Bearer " + tk}, cache:"no-store"});
+    if(!r.ok) throw await httpError(r, "Downloading the file from OneDrive");
+    const text = await r.text();
+    let j;
+    try{ j = JSON.parse(text); }catch(e){ throw new Error(`The file "${FILE_NAME}" on OneDrive is not valid JSON. Nothing was changed.`); }
+    if(!j || j.app !== "my-dreams" || !j.data){
+      throw new Error(`The file "${FILE_NAME}" on OneDrive was not written by My-Dreams. Check FILE_NAME in config.js — it must be different from your other apps. Nothing was changed.`);
+    }
+    return j;
+  }
+  async function remoteWrite(tk, snap, etag){
+    const body = JSON.stringify({app:"my-dreams", version:1, updatedAt:new Date().toISOString(), device:S.deviceId, data:snap}, null, 1);
+    const headers = {Authorization:"Bearer " + tk, "Content-Type":"application/json"};
+    let url = GRAPH_FILE + ":/content";
+    if(etag) headers["If-Match"] = etag; else url += "?@microsoft.graph.conflictBehavior=fail";
+    const r = await fetch(url, {method:"PUT", headers, body});
+    if(r.status === 412 || r.status === 409) return {conflict: true};
+    if(!r.ok) throw await httpError(r, "Saving to OneDrive");
+    const j = await r.json();
+    return {etag: j.eTag};
+  }
+
+  /* ---------- the sync cycle ---------- */
+  function finishOk(msg){
+    S.lastSyncAt = Date.now(); saveState();
+    lastError = "";
+    setState("idle", msg || "");
+    if(isDirty()){ scheduleSync(1000); }
+  }
+  function applyRemote(remoteData, etag){
+    data = remoteData;
+    writeLocal();
+    S.syncedHash = hashOf(data); S.etag = etag; saveState();
+    render();
+  }
+  async function cycle(attempt){
+    const tk = await getToken();
+    const meta = await remoteMeta(tk);
+    const localHash = hashOf(data);
+    const dirty = localHash !== S.syncedHash;
+
+    const push = async etag => {
+      const snap = clone(snapshotOf(data)), hash = hashOf(snap);
+      const res = await remoteWrite(tk, snap, etag);
+      if(res.conflict){
+        if(attempt < 2) return cycle(attempt + 1);
+        throw new Error("The OneDrive file keeps changing. Try again in a moment.");
+      }
+      S.syncedHash = hash; S.etag = res.etag;
+      finishOk();
+    };
+
+    if(!meta) return push(null);                       // nothing on OneDrive yet → create it
+    const remoteChanged = meta.etag !== S.etag;
+    if(!remoteChanged && !dirty){ finishOk(); return; }
+    if(!remoteChanged && dirty) return push(meta.etag);
+
+    const remote = await remoteRead(tk);               // remote changed → look at it
+    const remoteData = normalizeData(remote.data);
+    if(hashOf(remoteData) === localHash){ S.syncedHash = localHash; S.etag = meta.etag; finishOk(); return; }
+    if(hashOf(remoteData) === S.syncedHash){           // only the file's version tag moved; content is what we last synced
+      S.etag = meta.etag; saveState();
+      if(dirty) return push(meta.etag);
+      finishOk(); return;
+    }
+
+    if((!dirty && S.syncedHash) || (!S.syncedHash && isPristine())){
+      if(currentReason !== "manual" && $("#dlgDream").open){
+        setState("idle", "An update from OneDrive is waiting until you finish editing."); return;
+      }
+      applyRemote(remoteData, meta.etag);
+      finishOk("The latest changes were just applied.");
+      if(currentReason !== "start") toast("Updated from OneDrive");
+      return;
+    }
+    // both sides differ → ask
+    pending = {remote: remoteData, etag: meta.etag, info: {updatedAt: remote.updatedAt || meta.modified, device: remote.device}};
+    setState("conflict");
+    openConflict();
+  }
+
+  async function syncNow(reason){
+    if(!CONFIGURED || !msalApp || !account) return;
+    if(pending) return;
+    if(running){ rerun = true; return; }
+    if(!navigator.onLine){ setState("offline"); return; }
+    running = true; currentReason = reason || "";
+    clearTimeout(pushTimer);
+    setState("syncing");
+    try{
+      await cycle(0);
+    }catch(e){
+      if(e && e.authNeeded){ setState("needsauth"); }
+      else if(e instanceof TypeError){ setState("offline", "OneDrive couldn't be reached."); }
+      else fail(e, "Sync failed");
+    }finally{
+      running = false;
+    }
+    if(rerun){ rerun = false; syncNow("rerun"); }
+  }
+  function scheduleSync(delay){
+    clearTimeout(pushTimer);
+    if(!msalApp || !account || pending) return;
+    pushTimer = setTimeout(() => syncNow("edit"), delay == null ? PUSH_DELAY : delay);
+  }
+  function onLocalChange(){
+    renderUI();
+    scheduleSync();
+  }
+  function startTimers(){
+    if(pollTimer) return;
+    pollTimer = setInterval(() => { if(document.visibilityState === "visible") syncNow("poll"); }, POLL_EVERY);
+  }
+
+  /* ---------- conflict dialog ---------- */
+  function openConflict(){
+    if(!pending) return;
+    const L = data.dreams, R = pending.remote.dreams;
+    const lm = new Map(L.map(d => [d.id, d])), rm = new Map(R.map(d => [d.id, d]));
+    const onlyHere = L.filter(d => !rm.has(d.id)).length;
+    const onlyCloud = R.filter(d => !lm.has(d.id)).length;
+    const differ = L.filter(d => rm.has(d.id) && canon(d) !== canon(rm.get(d.id))).length;
+    $("#cfLocal").innerHTML = `<strong>This device</strong><br>${L.length} dream${L.length !== 1 ? "s" : ""}`;
+    const when = pending.info.updatedAt ? "<br>saved " + esc(stamp(pending.info.updatedAt)) : "";
+    $("#cfRemote").innerHTML = `<strong>OneDrive</strong><br>${R.length} dream${R.length !== 1 ? "s" : ""}${when}`;
+    $("#cfDiff").textContent = `${onlyHere} only on this device · ${onlyCloud} only on OneDrive · ${differ} edited on both sides.`;
+    if($("#dlgSync").open) $("#dlgSync").close();
+    if(!$("#dlgConflict").open) $("#dlgConflict").showModal();
+  }
+  function mergeData(local, remote){
+    const byId = new Map();
+    const ts = d => d.updatedAt || d.createdAt || "";
+    for(const d of [...remote.dreams, ...local.dreams]){
+      const cur = byId.get(d.id);
+      if(!cur || ts(d) >= ts(cur)) byId.set(d.id, d);
+    }
+    const categories = clone(local.categories);
+    for(const c of remote.categories) if(!categories.some(x => x.name === c.name)) categories.push(c);
+    const people = [...new Set([...local.people, ...remote.people])].sort((a, b) => a.localeCompare(b));
+    return normalizeData({dreams: [...byId.values()], categories, people});
+  }
+  function resolve(choice){
+    if(!pending) return;
+    const p = pending; pending = null;
+    $("#dlgConflict").close();
+    // acknowledge the OneDrive version as the base; whatever differs locally is then pushed
+    S.etag = p.etag; S.syncedHash = hashOf(p.remote); saveState();
+    if(choice === "remote"){
+      saveBackup("this device", snapshotOf(data));
+      applyRemote(p.remote, p.etag);
+      toast("Using the OneDrive version");
+    }else if(choice === "merge"){
+      data = mergeData(data, p.remote);
+      writeLocal(); render();
+      toast("Merged both versions");
+    }else{
+      saveBackup("OneDrive", snapshotOf(p.remote));
+      toast("Keeping this device's version");
+    }
+    setState("idle");
+    syncNow("manual");
+  }
+
+  /* ---------- wiring ---------- */
+  function wire(){
+    $("#btnSync").onclick = openDialog;
+    $("#btnCopyErr").onclick = () => { navigator.clipboard && navigator.clipboard.writeText($("#syncErrorText").textContent).then(() => toast("Copied")); };
+    $("#btnCopyRedirect").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(REDIRECT_URI).then(() => toast("Copied")); };
+    $("#cfMerge").onclick = () => resolve("merge");
+    $("#cfLocalBtn").onclick = () => resolve("local");
+    $("#cfRemoteBtn").onclick = () => resolve("remote");
+    $("#dlgConflict").addEventListener("close", () => { if(pending) renderUI(); });   // "decide later"
+    window.addEventListener("focus", () => syncNow("focus"));
+    document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") syncNow("focus"); });
+    window.addEventListener("online", () => syncNow("online"));
+    window.addEventListener("offline", () => { if(account) setState("offline"); });
+    $("#dlgSync").addEventListener("close", () => {});
+  }
+  wire();
+  return {init, onLocalChange, syncNow, hashOf, _debug: () => ({S, state, pending: !!pending})};
+})();
+
+onChangeHook = Sync.onLocalChange;
+
+render();
+Sync.init();
+
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
